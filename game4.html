@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Story Game</title>
+    <style>
+        body { 
+            font-family: 'Arial', sans-serif; 
+            text-align: center; 
+            padding: 20px; 
+            background-size: cover;
+            background-position: center;
+            color: white;
+            transition: background-image 0.5s ease-in-out;
+        }
+        #game-container { 
+            max-width: 600px; 
+            margin: auto; 
+            background: rgba(0, 0, 0, 0.7); 
+            padding: 20px; 
+            border-radius: 10px; 
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+        button { 
+            margin: 10px; 
+            padding: 10px 20px; 
+            border: none; 
+            background: #ff7eb3; 
+            color: white; 
+            font-size: 16px; 
+            cursor: pointer; 
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+        button:hover { background: #ff4d94; }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <h2 id="story-text">Welcome to the adventure!</h2>
+        <div id="choices"></div>
+        <button onclick="restartGame()">Restart</button>
+    </div>
+
+    <script>
+        const story = {
+            start: {
+                text: "You wake up in a mysterious land. Do you explore the forest or climb the mountain?",
+                image: "start.jpg",
+                choices: { forest: "forest1", mountain: "mountain1" }
+            },
+            forest1: {
+                text: "You enter the forest and find a river. Do you follow it or build a raft?",
+                image: "forest1.jpg",
+                choices: { follow: "forest2", raft: "forest3" }
+            },
+            forest2: {
+                text: "The river leads to a village. Do you enter or keep walking?",
+                image: "forest2.jpg",
+                choices: { enter: "forest4", walk: "forest5" }
+            },
+            forest3: {
+                text: "Your raft drifts to a waterfall. Do you jump or hold on?",
+                image: "forest3.jpg",
+                choices: { jump: "forest4", hold: "forest5" }
+            },
+            forest4: { text: "You find safety and food. You survive!", image: "forest4.jpg", choices: {} },
+            forest5: { text: "You get lost in the wilderness. Game over.", image: "forest5.jpg", choices: {} },
+            mountain1: {
+                text: "You start climbing. A storm hits. Do you take shelter or keep climbing?",
+                image: "mountain1.jpg",
+                choices: { shelter: "mountain2", climb: "mountain3" }
+            },
+            mountain2: {
+                text: "You find a cave. Do you explore deeper or wait out the storm?",
+                image: "mountain2.jpg",
+                choices: { explore: "mountain4", wait: "mountain5" }
+            },
+            mountain3: {
+                text: "You reach a steep cliff. Do you climb up or go around?",
+                image: "mountain3.jpg",
+                choices: { up: "mountain4", around: "mountain5" }
+            },
+            mountain4: { text: "You find an abandoned cabin and take shelter. You survive!", image: "mountain4.jpg", choices: {} },
+            mountain5: { text: "The cold gets to you. Game over.", image: "mountain5.jpg", choices: {} }
+        };
+
+        function loadGame() {
+            let currentStep = localStorage.getItem("currentStep") || "start";
+            updateStory(currentStep);
+        }
+
+        function updateStory(step) {
+            localStorage.setItem("currentStep", step);
+            document.getElementById("story-text").innerText = story[step].text;
+            document.body.style.backgroundImage = `url('${story[step].image}')`;
+            let choicesDiv = document.getElementById("choices");
+            choicesDiv.innerHTML = "";
+            for (let choice in story[step].choices) {
+                let button = document.createElement("button");
+                button.innerText = choice;
+                button.onclick = () => updateStory(story[step].choices[choice]);
+                choicesDiv.appendChild(button);
+            }
+        }
+
+        function restartGame() {
+            localStorage.removeItem("currentStep");
+            loadGame();
+        }
+
+        loadGame();
+    </script>
+</body>
+</html>
